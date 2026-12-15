@@ -237,3 +237,32 @@ const Graph = (() => {
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
+
+  function fit() {
+    if (!N.length) return;
+    const s0 = scale, x0 = tx, y0 = ty;
+    scale = 1; tx = 0; ty = 0; project();
+    let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+    N.forEach((n) => { x1 = Math.min(x1, n.ux); x2 = Math.max(x2, n.ux); y1 = Math.min(y1, n.uy); y2 = Math.max(y2, n.uy); });
+    scale = Math.min(3, Math.max(0.08, Math.min(W / (x2 - x1 + 120), H / (y2 - y1 + 120))));
+    if (!isFinite(scale)) { scale = s0; tx = x0; ty = y0; return; }
+    tx = (-(x1 + x2) / 2) * scale; ty = (-(y1 + y2) / 2) * scale; dirty = true;
+  }
+  function focus(id) {
+    const n = byId.get(id); if (!n) return;
+    project(); sel = id;
+    if (scale < 0.9) scale = 1.1;
+    tx = -n.ux * scale; ty = -n.uy * scale; dirty = true;
+  }
+  return {
+    init, setData, fit, focus,
+    highlight(set, p) { hiN = set && set.size ? set : null; path = p || []; dirty = true; },
+    select(id) { sel = id; dirty = true; },
+    set3D(b) {
+      is3 = b; spin = true;
+      if (b) N.forEach((n) => { if (Math.abs(n.z) < 1) n.z = rnd(60 + Math.sqrt(N.length) * 8); });
+      alpha = Math.max(alpha, 0.5); ticks = 0; needFit = true; dirty = true;
+    },
+    zoom(f) { zoomAt(W / 2, H / 2, f); },
+  };
+})();
