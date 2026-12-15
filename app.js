@@ -683,3 +683,65 @@
     } else if (a === 'addhl') {
       const t = $('#hlText').value.trim(); if (!t) return toast('Paste a passage first');
       const p = Store.get('papers', id);
+      Store.put('papers', { ...p, highlights: [...(p.highlights || []), { text: t, note: $('#hlNote').value.trim(), at: Date.now() }] });
+    } else if (a === 'delhl') { const p = Store.get('papers', id); Store.put('papers', { ...p, highlights: p.highlights.filter((_, i) => i !== +el.dataset.i) }); }
+    else if (a === 'cstatus') {
+      const rec = Store.get('concepts', id) || { id, name: el.dataset.name };
+      Store.put('concepts', { ...rec, name: rec.name || el.dataset.name, status: el.dataset.s });
+      toast(el.dataset.s === 'learning' ? 'Added to your study path' : el.dataset.s === 'known' ? 'Marked as known' : 'Status cleared');
+    } else if (a === 'cnew') {
+      const c = M.concepts.get(id) || Store.get('concepts', id), v = { k: 'list', title: 'Newest: ' + c.name, sub: 'Live from OpenAlex, newest first', items: [], loading: true };
+      push(v);
+      try { v.items = await Sources.discover(c.oaId); } catch (err) { v.err = 'Unavailable offline.'; }
+      v.loading = false; render();
+    } else if (a === 'demo') loadDemo(el);
+    else if (a === 'adddoi') addDoiModal();
+    else if (a === 'doigo') {
+      const d = $('#doiIn').value.trim(); if (!d) return;
+      el.disabled = true; el.innerHTML = '<span class="spin"></span> Looking up…';
+      try { const p = await Sources.byDoi(d); closeModal(); toast(savePaper(p) ? 'Added: ' + p.title.slice(0, 60) : 'Already in your library'); openId(Store.get('papers', p.id) ? p.id : M.papers.find((x) => x.key === p.key)?.id); }
+      catch (err) { el.disabled = false; el.textContent = 'Add paper'; toast('DOI not found'); }
+    } else if (a === 'manual') manualModal();
+    else if (a === 'manualgo') {
+      const v = (i) => $('#' + i).value.trim(); if (!v('mT')) return toast('A title is needed');
+      const p = Sources.finish({ title: v('mT'), authors: v('mA').split(',').map((s) => s.trim()), year: v('mY'), doi: v('mD'), venue: v('mV'), url: v('mU'), abstract: v('mB'), concepts: v('mK').split(',').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, score: 1 })), source: 'Manual' });
+      closeModal(); toast(savePaper(p) ? 'Paper saved' : 'Already in your library');
+    } else if (a === 'import' || a === 'importbk') { fileMode = a; $('#fileIn').click(); }
+    else if (a === 'export') download(`synapse-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(Store.backup(), null, 1), 'application/json');
+    else if (a === 'exportbib') download('synapse-library.bib', toBib(), 'application/x-bibtex');
+    else if (a === 'sync') chooseSync();
+    else if (a === 'syncoff') { S.sync = null; Store.meta('syncDir', null); S.syncState = ''; settingsModal(); }
+    else if (a === 'wipe') {
+      if (el.dataset.armed !== '1') { el.dataset.armed = '1'; el.textContent = 'Tap again to delete everything'; return; }
+      ['papers', 'notes', 'concepts'].forEach((s) => Store.clear(s)); S.stack = []; S.discover.groups = []; closeModal(); toast('Library deleted');
+    } else if (a === 'discover') discover();
+    else if (a === 'close') closeModal();
+  });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.wl')) { e.preventDefault(); e.target.click(); } });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.id === 'sortSel') { S.sort = el.value; render(); }
+    else if (el.dataset.act === 'pstatus') { const p = Store.get('papers', el.dataset.id); Store.put('papers', { ...p, status: el.value }); }
+    else if (el.dataset.act === 'ptags') { const p = Store.get('papers', el.dataset.id); Store.put('papers', { ...p, tags: [...new Set(el.value.split(',').map((t) => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean))] }); }
+  });
+  $('#setBtn').addEventListener('click', settingsModal);
+  $('#updBtn').addEventListener('click', showUpdates);
+
+  /* boot */
+  Graph.init($('#graph'), { select: (id) => { if (id) openId(id); } });
+  Store.on(() => { rebuild(); syncWrite(); });
+  Store.init().then(async (ok) => {
+    const st = $('#storeState');
+    if (!ok) { st.textContent = '● Memory only'; st.className = 'warn'; }
+    Store.all('concepts').forEach((c) => { if (c.loading || c.err) Store.put('concepts', { ...c, loading: false, err: false }); });
+    rebuild();
+    const h = Store.meta('syncDir');
+    if (h && h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) === 'granted') S.sync = h;
+    await discover(); await checkUpdates();
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; toast('SYNAPSE updated'); } });
+  }
+})();
