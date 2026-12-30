@@ -648,7 +648,7 @@
       if (!list.length) throw new Error('none');
       const n = saveMany(list, { demo: true });
       const t = Date.now();
-      Store.put('notes', { id: 'n:demo', title: 'Sepsis early warning — reading notes', created: t, updated: t, demo: true,
+      Store.put('notes', { id: 'n:demo', title: 'Sepsis early warning · reading notes', created: t, updated: t, demo: true,
         body: `# Early warning for sepsis in the ICU\nKey question: can routine vitals predict **septic shock** hours earlier?\n\n- Compare scores like qSOFA and SOFA against data-driven scores\n- Check calibration, not only AUROC: $AUROC = P(s_+ > s_-)$\n- Start with [[${list[0].title}]]\n\nRelated: [[Sepsis]] · [[Intensive care medicine]] #sepsis #reading-list` });
       toast(`Demo library loaded: ${n} papers`); setTimeout(() => discover().then(checkUpdates), 1500);
       setTimeout(() => Graph.fit(), 2500);
