@@ -1,4 +1,4 @@
-/* SYNAPSE — live scholarly sources (OpenAlex, Europe PMC, Crossref, Wikipedia) and file imports. */
+/* SYNAPSE: live scholarly sources (OpenAlex, Europe PMC, Crossref, Wikipedia) and file imports. */
 const Sources = (() => {
   const OA = 'https://api.openalex.org';
   const SEL = 'id,doi,title,publication_year,authorships,primary_location,cited_by_count,abstract_inverted_index,topics,concepts,referenced_works,related_works';

@@ -1,4 +1,4 @@
-/* SYNAPSE — local library in IndexedDB, mirrored in memory for instant reads. */
+/* SYNAPSE: local library in IndexedDB, mirrored in memory for instant reads. */
 const Store = (() => {
   const DB = 'synapse', VER = 1, STORES = ['papers', 'notes', 'concepts', 'meta'];
   const mem = { papers: new Map(), notes: new Map(), concepts: new Map(), meta: new Map() };

@@ -1,4 +1,4 @@
-# 🕸 SYNAPSE
+# SYNAPSE
 
 **The Researcher's Second Brain: turn scattered papers and notes into a searchable knowledge network.**
 
@@ -8,38 +8,38 @@ Search millions of scholarly works, save the ones that matter, write linked note
 
 ---
 
-## ✨ Features
+## Features
 
-### 🔎 Search and collect
+### Search and collect
 - Live search across **OpenAlex**, **Europe PMC** and **Crossref**, merged and de-duplicated
 - Add papers by **DOI**, by manual entry, or import **BibTeX**, **RIS** or **JSON** files
 - One-click **demo library** to explore the app
 
-### 🕸 Knowledge graph
+### Knowledge graph
 - Papers, concepts and notes as an interactive network in **2D or 3D**
 - Citation edges and similarity edges, with an adjustable similarity threshold
 - Filters by type (papers, concepts, notes), year and tag
 - Search results light up on the graph, along with the shortest path connecting the top matches
 - Zoom, pan, fit to screen and focus on any node
 
-### 📝 Linked notes
+### Linked notes
 - Markdown editor with live preview, formatting toolbar and math (`$E = mc^2$`)
 - Link any concept or paper with `[[double brackets]]`
 - **Backlinks** on every paper and concept
 
-### 🎓 Learn
+### Learn
 - Concepts are linked automatically as you save papers
 - Concept pages with a Wikipedia summary and a **prerequisite tree**
 - Mark concepts as *Learning* or *Known* to build a personal **study path**
 
-### 📊 Dashboard
+### Dashboard
 - Counts of papers, notes, concepts and connections
 - Reading status (To read, Reading, Done) and papers per year
 - Top concepts and recent notes
 - **Discover:** the newest works in your top concepts
 - **Updates:** new papers citing the ones you saved
 
-### 💾 Your data, your device
+### Your data, your device
 - Stored locally in **IndexedDB**; no accounts, no tracking
 - Full **JSON backup** and restore, plus **BibTeX export**
 - Optional **sync folder**: writes `synapse-library.json` to any folder you choose (for example a cloud-synced one) after every change, in browsers that support folder access
@@ -47,7 +47,7 @@ Search millions of scholarly works, save the ones that matter, write linked note
 
 ---
 
-## ⚙️ How it works
+## How it works
 
 - **Smart search:** BM25 ranking over your library, expanded with concept names and common synonyms
 - **Similarity:** TF-IDF vectors compare papers and notes, and pairs above the threshold are connected
@@ -56,7 +56,7 @@ Search millions of scholarly works, save the ones that matter, write linked note
 
 ---
 
-## 🚀 Run it locally
+## Run it locally
 
 No build step and no dependencies.
 
@@ -69,7 +69,7 @@ Serving over HTTP is recommended so storage, live search and offline mode work p
 
 ---
 
-## 🌐 Deploy for free
+## Deploy for free
 
 The app is fully static, so any static host works.
 
@@ -82,7 +82,7 @@ The app is fully static, so any static host works.
 
 ---
 
-## 🗂 Project structure
+## Project structure
 
 ```
 index.html      layout
@@ -99,7 +99,7 @@ sw.js           service worker (app shell cache, network-first for live data)
 
 ---
 
-## 📚 Data sources
+## Data sources
 
 - [OpenAlex](https://openalex.org): scholarly works, concepts and citations
 - [Europe PMC](https://europepmc.org): life-science literature

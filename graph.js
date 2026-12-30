@@ -1,4 +1,4 @@
-/* SYNAPSE — force-directed knowledge graph on canvas, with 2D and 3D (own perspective projection). */
+/* SYNAPSE: force-directed knowledge graph on canvas, with 2D and 3D (own perspective projection). */
 const Graph = (() => {
   let cv, ctx, W = 0, H = 0, dpr = 1;
   let N = [], E = [], byId = new Map();
